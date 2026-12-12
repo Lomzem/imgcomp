@@ -176,37 +176,21 @@
 
 {#if !remove}
   <div class="flex flex-1 items-center justify-center pb-11">
-    <div class="chooser relative">
+    <div class="relative min-w-[16.5rem]">
       <button
         type="button"
-        class="group grid w-full cursor-pointer justify-items-center gap-12 rounded-xl"
+        class="group grid w-full cursor-pointer justify-items-center gap-5 rounded-lg sm:gap-6"
         disabled={!mounted}
         onclick={() => input.click()}
       >
-        <span class="frame relative block">
-          <img
-            width="480"
-            height="300"
-            class="block h-auto w-full rounded-lg"
-            src={peaks}
-            alt=""
-            draggable="false"
-          />
-          <svg
-            aria-hidden="true"
-            class="absolute text-muted-foreground transition-all"
-            width="100%"
-            height="100%"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-          >
-            <path d="M1 26V1H26" />
-            <path d="M1 26V1H26" class="origin-center -scale-x-100" />
-            <path d="M1 26V1H26" class="origin-center -scale-y-100" />
-            <path d="M1 26V1H26" class="origin-center rotate-180" />
-          </svg>
-        </span>
+        <img
+          width="480"
+          height="300"
+          class="h-auto rounded-lg"
+          src={peaks}
+          alt=""
+          draggable="false"
+        />
 
         <span
           class="mr-[6.5rem] flex h-12 w-40 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground sm:text-base transition-transform group-hover:-translate-y-0.5 group-active:scale-95"
@@ -245,24 +229,8 @@
     margin: 0;
   }
 
-  .chooser {
-    min-width: 16.5rem;
-  }
-
-  .frame {
-    width: min(30rem, 100vw - 5rem, 100svh - 12rem);
+  img {
+    width: min(30rem, 100vw - 2rem, 100svh - 10rem);
     min-width: 10rem;
-  }
-
-  .frame svg {
-    inset: -1.25rem;
-    width: calc(100% + 2.5rem);
-    height: calc(100% + 2.5rem);
-  }
-
-  button:is(:hover, :focus-visible) svg[width="100%"] {
-    inset: -0.75rem;
-    width: calc(100% + 1.5rem);
-    height: calc(100% + 1.5rem);
   }
 </style>
