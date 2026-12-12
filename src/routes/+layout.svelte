@@ -6,7 +6,8 @@
 </script>
 
 <svelte:head>
-  <title>imgcomp</title>
+  <title>imgcomp · Image compressor</title>
   <link rel="icon" href={favicon} />
 </svelte:head>
-<div class="grid h-svh">{@render children()}</div>
+
+{@render children()}

@@ -1,16 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="text-scale" content="scale" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="description" content="Compress JPEG, PNG and WebP images on your device." />
     <meta property="og:title" content="imgcomp" />
-    <meta property="og:description" content="compress images on the client :)" />
+    <meta property="og:description" content="Compress images in your browser." />
     <meta property="og:type" content="website" />
+    <script>
+      Promise.resolve()
+        .then(() => localStorage.getItem("imgcomp.theme"))
+        .then(
+          (mode) => {
+            if (mode === "light" || mode === "dark") document.documentElement.dataset.theme = mode
+          },
+          () => undefined,
+        )
+    </script>
     %sveltekit.head%
   </head>
 
-  <body data-sveltekit-preload-data="hover" class="dark bg-card">
-    <div class="grid" style="display: contents">%sveltekit.body%</div>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
   </body>
 </html>

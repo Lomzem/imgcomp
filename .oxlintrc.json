@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "oxc", "unicorn"],
+  "jsPlugins": ["@shadcn/lint", "./scripts/lint.ts"],
+  "rules": {
+    "max-depth": ["error", 3],
+    "imgcomp/typed-failures": "error",
+    "shadcn/no-raw-colors": "error"
+  }
+}
