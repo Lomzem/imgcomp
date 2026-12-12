@@ -22,7 +22,7 @@ async function accessible(page: Page, urls: string[]) {
   )
 }
 
-test("a phone can copy and save a smaller JPEG locally, then release both previews", async ({
+test("a phone can share, copy and save a smaller JPEG locally, then release both previews", async ({
   page,
   context,
 }) => {
@@ -35,6 +35,15 @@ test("a phone can copy and save a smaller JPEG locally, then release both previe
   })
   await context.grantPermissions(["clipboard-write", "clipboard-read"], { origin })
   await page.setViewportSize({ width: 390, height: 844 })
+  const sheet = await page.evaluateHandle(() => {
+    const received: { payload?: ShareData; active?: boolean } = {}
+    navigator.canShare = (data) => data?.files?.length === 1
+    navigator.share = async (data) => {
+      received.active = navigator.userActivation.isActive
+      received.payload = data
+    }
+    return received
+  })
   const image = await page.evaluate(() => {
     const canvas = document.createElement("canvas")
     canvas.width = 2400
@@ -53,6 +62,25 @@ test("a phone can copy and save a smaller JPEG locally, then release both previe
     return document.elementFromPoint(x + width / 2, y + height / 2) === img
   })
   expect(touchable).toBe(true)
+  const share = page.getByRole("button", { name: "Share", exact: true })
+  await expect(share).toBeInViewport()
+  await share.click()
+  const shared = await sheet.evaluate(async ({ payload, active }) => {
+    const file = payload?.files?.[0]
+    return {
+      active,
+      url: payload?.url,
+      count: payload?.files?.length,
+      name: file?.name,
+      type: file?.type,
+      bytes: file instanceof File ? Array.from(new Uint8Array(await file.arrayBuffer())) : [],
+    }
+  })
+  expect(shared.active).toBe(true)
+  expect(shared.url).toBeUndefined()
+  expect(shared.count).toBe(1)
+  expect(shared.name).toBe("photo.v1-compressed.jpg")
+  expect(shared.type).toBe("image/jpeg")
   await page.getByRole("button", { name: "Copy", exact: true }).click()
   await expect(page.getByRole("status", { name: "Copied" })).toBeVisible()
   const clipboardSize = await page.evaluate(async () => {
@@ -68,6 +96,7 @@ test("a phone can copy and save a smaller JPEG locally, then release both previe
   const download = await downloading
   expect(download.suggestedFilename()).toBe("photo.v1-compressed.jpg")
   const bytes = await readFile(await download.path())
+  expect(Buffer.from(shared.bytes)).toEqual(bytes)
   expect(bytes.length).toBeLessThan(buffer.length)
   expect(bytes.subarray(0, 3)).toEqual(Buffer.from([255, 216, 255]))
   const dimensions = await page.evaluate(async (data) => {

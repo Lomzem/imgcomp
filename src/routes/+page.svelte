@@ -8,6 +8,7 @@
   import CopyImage from "./components/CopyImage.svelte"
   import Import from "./components/Import.svelte"
   import Preview from "./components/Preview.svelte"
+  import ShareImage from "./components/ShareImage.svelte"
 
   const batch = new Batch()
   let index = $state(0)
@@ -85,10 +86,11 @@
           {/each}
         </div>
       {/if}
-      <div class="flex justify-center gap-2">
+      <div class="actions flex justify-center gap-2">
         {#if active.state.status === "ready"}
           {#key active}
             <CopyImage file={active.state.file} />
+            <ShareImage file={active.state.file} />
           {/key}
           <Button
             size="lg"
@@ -138,6 +140,14 @@
   @media (min-width: 40rem) {
     main {
       --menu-top: 4.5rem;
+    }
+  }
+
+  @media (width < 24rem), (height <= 35rem) {
+    .actions > :global([data-slot="button"]) {
+      min-width: max-content;
+      padding-inline: 0.25rem;
+      font-size: 0.875rem;
     }
   }
 
