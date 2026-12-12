@@ -3,7 +3,7 @@
   import ClipboardX from "@lucide/svelte/icons/clipboard-x"
   import Upload from "@lucide/svelte/icons/upload"
   import * as Effect from "effect/Effect"
-  import { onMount } from "svelte"
+  import { onMount, type Snippet } from "svelte"
   import github from "$lib/assets/github.svg"
   import peaks from "$lib/assets/peaks.svg"
   import { accept } from "$lib/batch.svelte"
@@ -14,10 +14,14 @@
     add,
     remove,
     clear,
+    children,
+    name,
   }: {
     add: (files: Iterable<File>) => void
     remove?: () => void
     clear?: () => void
+    children?: Snippet
+    name?: string
   } = $props()
 
   let input: HTMLInputElement
@@ -102,7 +106,7 @@
 {#snippet pasteButton()}
   <Button
     label="Paste"
-    variant={remove ? "menu" : "secondary"}
+    variant={remove ? "ghost" : "secondary"}
     size={remove ? "default" : "lg"}
     disabled={!mounted || reading}
     onclick={paste}
@@ -114,14 +118,22 @@
         aria-label="Clipboard unavailable or empty"
         title="Clipboard unavailable or empty"
       >
-        <ClipboardX size={18} class="text-accent" />
+        <ClipboardX size={16} class="text-accent" />
       </span>
     {/if}
   </Button>
 {/snippet}
 
+{#if remove}
+  <Button variant="secondary" label="Add images" onclick={() => input.click()} />
+  {@render pasteButton()}
+  <span class="flex-1 text-center text-sm truncate text-muted-foreground" title={name}>
+    <span class="filename">{name}</span>
+  </span>
+  {@render children?.()}
+{/if}
 <Button variant="ghost" label="More" class="flex-row-reverse self-end" popovertarget="options">
-  <ChevronDown size={16} />
+  <ChevronDown size={16} class={remove ? "chevron" : ""} />
 </Button>
 <div
   popover="auto"
@@ -129,8 +141,7 @@
   class="rounded-xl bg-background p-2 text-foreground shadow-lg ring-1 ring-foreground/10"
 >
   {#if remove}
-    <Button variant="menu" label="Add images" onclick={() => input.click()} />
-    {@render pasteButton()}
+    <div class="truncate px-3 py-2 text-sm text-muted-foreground" title={name}>{name}</div>
     <Button
       variant="menu"
       label="Remove image"
@@ -219,6 +230,13 @@
 {/if}
 
 <style>
+  @media (width < 32rem), (height <= 35rem) {
+    .filename,
+    :global(.chevron) {
+      display: none;
+    }
+  }
+
   #options {
     position: fixed;
     inset: var(--menu-top) max(1rem, 50vw - 28rem) auto auto;

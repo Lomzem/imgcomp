@@ -2,12 +2,13 @@
   import ChevronsLeftRight from "@lucide/svelte/icons/chevrons-left-right"
   import ArrowRight from "@lucide/svelte/icons/arrow-right"
   import ImageOff from "@lucide/svelte/icons/image-off"
-  import type { Snippet } from "svelte"
+  import type { ComponentProps } from "svelte"
+  import Import from "./Import.svelte"
   import type { Job } from "$lib/batch.svelte"
   import { Button } from "$lib/components/ui/button"
   import { formatSize, formatSizeReduction } from "$lib/formatText"
 
-  let { job, children }: { job: Job; children: Snippet } = $props()
+  let { job, ...actions }: { job: Job } & ComponentProps<typeof Import> = $props()
   const result = $derived(job.state)
   let comparing = $state(false)
   let split = $state(50)
@@ -18,16 +19,16 @@
 </script>
 
 <header class="flex items-center gap-1">
-  <span class="flex-1 truncate text-sm sm:text-base" title={job.file.name}>{job.file.name}</span>
-  {#if result.status === "ready"}
-    <Button
-      label="Compare"
-      variant={comparing ? "secondary" : "ghost"}
-      aria-pressed={comparing}
-      onclick={() => (comparing = !comparing)}
-    />
-  {/if}
-  {@render children()}
+  <Import {...actions} name={job.file.name}>
+    {#if result.status === "ready"}
+      <Button
+        label="Compare"
+        variant={comparing ? "secondary" : "ghost"}
+        aria-pressed={comparing}
+        onclick={() => (comparing = !comparing)}
+      />
+    {/if}
+  </Import>
 </header>
 
 <div
@@ -110,3 +111,11 @@
     <span>{Math.round(result.progress)}%</span>
   {/if}
 </div>
+
+<style>
+  @media (width < 24rem), (height <= 35rem) {
+    header > :global(button) {
+      padding-inline: 0.25rem;
+    }
+  }
+</style>

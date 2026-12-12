@@ -55,9 +55,7 @@
 >
   {#if active}
     {#key active}
-      <Preview job={active}>
-        <Import {add} {remove} clear={multiple ? () => batch.clear() : undefined} />
-      </Preview>
+      <Preview job={active} {add} {remove} clear={multiple ? () => batch.clear() : undefined} />
     {/key}
     <div class="toolbar flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center sm:gap-6">
       {#if multiple}

@@ -126,6 +126,35 @@ test("a phone can share, copy and save a smaller JPEG locally, then release both
   expect(await accessible(page, urls)).toEqual([false, false])
 })
 
+test("a phone can add or paste the next image in one tap without losing earlier results", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await context.grantPermissions(["clipboard-write", "clipboard-read"], { origin: page.url() })
+  const png = await page.evaluate(() => document.createElement("canvas").toDataURL())
+  const image = { mimeType: "image/png", buffer: Buffer.from(png.split(",")[1], "base64") }
+  await page.locator('input[type="file"]').setInputFiles({ ...image, name: "first.png" })
+  const save = page.getByRole("link", { name: "Save", exact: true })
+  await expect(save).toHaveAttribute("download", "first-compressed.png")
+
+  const add = page.getByRole("button", { name: "Add images" })
+  await expect(add).toBeInViewport()
+  const chooser = page.waitForEvent("filechooser")
+  await add.click()
+  await (await chooser).setFiles({ ...image, name: "second.png" })
+  await expect(save).toHaveAttribute("download", "second-compressed.png")
+
+  await page.getByRole("button", { name: "Copy", exact: true }).click()
+  await expect(page.getByRole("status", { name: "Copied" })).toBeVisible()
+  const paste = page.getByRole("button", { name: "Paste", exact: true })
+  await expect(paste).toBeInViewport()
+  await paste.click()
+  await expect(save).toHaveAttribute("download", "pasted-image-compressed.png")
+  await page.getByRole("button", { name: "first.png" }).click()
+  await expect(save).toHaveAttribute("download", "first-compressed.png")
+})
+
 test("a bad drop does not block a ZIP with two same-name images", async ({ page }) => {
   await page.evaluate(async () => {
     const canvas = document.createElement("canvas")
