@@ -126,10 +126,7 @@ test("a phone can share, copy and save a smaller JPEG locally, then release both
   expect(await accessible(page, urls)).toEqual([false, false])
 })
 
-test("a phone can add or paste the next image in one tap without losing earlier results", async ({
-  page,
-  context,
-}) => {
+test("a phone can add or paste in one tap and swipe between results", async ({ page, context }) => {
   await page.setViewportSize({ width: 320, height: 568 })
   await context.grantPermissions(["clipboard-write", "clipboard-read"], { origin: page.url() })
   const png = await page.evaluate(() => document.createElement("canvas").toDataURL())
@@ -152,6 +149,25 @@ test("a phone can add or paste the next image in one tap without losing earlier 
   await paste.click()
   await expect(save).toHaveAttribute("download", "pasted-image-compressed.png")
   await page.getByRole("button", { name: "first.png" }).click()
+  await expect(save).toHaveAttribute("download", "first-compressed.png")
+
+  const touch = await context.newCDPSession(page)
+  const swipe = async (direction: "left" | "right") => {
+    const image = await page.getByAltText("Compressed", { exact: true }).boundingBox()
+    if (!image) throw new Error("Preview unavailable")
+    const y = image.y + image.height / 2
+    const start = image.x + image.width / 2
+    const offset = (image.width / 4) * (direction === "left" ? 1 : -1)
+    const send = (type: "touchStart" | "touchMove", x: number) =>
+      touch.send("Input.dispatchTouchEvent", { type, touchPoints: [{ x, y }] })
+    await send("touchStart", start + offset)
+    await send("touchMove", start)
+    await send("touchMove", start - offset)
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+  }
+  await swipe("left")
+  await expect(save).toHaveAttribute("download", "second-compressed.png")
+  await swipe("right")
   await expect(save).toHaveAttribute("download", "first-compressed.png")
 })
 

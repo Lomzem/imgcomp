@@ -42,6 +42,10 @@
     strip?.children[index]?.scrollIntoView({ block: "nearest", inline: "nearest" })
   }
 
+  function step(direction: -1 | 1) {
+    if (batch.jobs[index + direction]) index += direction
+  }
+
   $effect(revealSelection)
   onDestroy(() => batch.clear())
 </script>
@@ -55,7 +59,13 @@
 >
   {#if active}
     {#key active}
-      <Preview job={active} {add} {remove} clear={multiple ? () => batch.clear() : undefined} />
+      <Preview
+        job={active}
+        {add}
+        {remove}
+        {step}
+        clear={multiple ? () => batch.clear() : undefined}
+      />
     {/key}
     <div class="toolbar flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center sm:gap-6">
       {#if multiple}

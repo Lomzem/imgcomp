@@ -8,7 +8,14 @@
   import { Button } from "$lib/components/ui/button"
   import { formatSize, formatSizeReduction } from "$lib/formatText"
 
-  let { job, ...actions }: { job: Job } & ComponentProps<typeof Import> = $props()
+  let {
+    job,
+    step,
+    ...actions
+  }: {
+    job: Job
+    step: (direction: -1 | 1) => void
+  } & ComponentProps<typeof Import> = $props()
   const result = $derived(job.state)
   let comparing = $state(false)
   let split = $state(50)
@@ -16,6 +23,27 @@
   let height = $state(0)
   let outputWidth = $state(0)
   let outputHeight = $state(0)
+  let start: { touch: Touch; time: number } | undefined
+
+  function beginSwipe(event: TouchEvent) {
+    const touch = event.touches[0]
+    start = undefined
+    if (comparing || event.touches.length !== 1 || (window.visualViewport?.scale ?? 1) > 1) return
+    if (touch.clientX < 24 || touch.clientX > window.innerWidth - 24) return
+    start = { touch, time: event.timeStamp }
+  }
+
+  function endSwipe(event: TouchEvent) {
+    const origin = start
+    start = undefined
+    if (!origin || event.touches.length || event.timeStamp - origin.time > 500) return
+    const end = event.changedTouches[0]
+    if (end.identifier !== origin.touch.identifier) return
+    const dx = end.clientX - origin.touch.clientX
+    const dy = end.clientY - origin.touch.clientY
+    if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 2) return
+    step(dx < 0 ? 1 : -1)
+  }
 </script>
 
 <header class="flex items-center gap-1">
@@ -32,7 +60,13 @@
 </header>
 
 <div
+  role="group"
+  aria-label="Image preview"
   class="relative col-start-1 row-span-full flex min-h-32 flex-1 items-center justify-center overflow-hidden rounded-xl bg-muted"
+  ontouchstart={beginSwipe}
+  ontouchend={endSwipe}
+  ontouchcancel={() => (start = undefined)}
+  oncontextmenu={() => (start = undefined)}
 >
   {#if result.status === "failed"}
     <div role="alert" aria-label="Compression failed" title="Compression failed">
