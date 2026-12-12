@@ -1,15 +1,14 @@
-export function formatSize(bytes: number, significantFigures = 3) {
+const units = ["Bytes", "KB", "MB", "GB", "TB", "PB"]
+
+export function formatSize(bytes: number) {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 Bytes"
-  const k = 1024
-  const sf = significantFigures < 1 ? 1 : significantFigures
-  const sizes = ["Bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"]
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return parseFloat((bytes / Math.pow(k, i)).toPrecision(sf)) + " " + sizes[i]
+  const index = Math.floor(Math.log2(bytes) / 10)
+  const size = Number((bytes / 1024 ** index).toPrecision(3))
+  return `${size} ${units[index]}`
 }
 
-export function formatSizeReduction(originalBytes: number, compressedBytes: number) {
-  if (!Number.isFinite(originalBytes) || originalBytes <= 0) return "0%"
-
-  const reductionPercent = Math.round(((compressedBytes - originalBytes) / originalBytes) * 100)
-  return `${reductionPercent}%`
+export function formatSizeReduction(before: number, after: number) {
+  if (before <= 0 || before === after) return "0%"
+  const percent = Math.round((Math.abs(after - before) / before) * 100)
+  return `${after > before ? "+" : "-"}${percent || "<1"}%`
 }

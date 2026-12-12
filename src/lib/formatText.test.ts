@@ -1,39 +1,25 @@
-import { describe, expect, it } from "vitest"
+import { expect, it } from "vitest"
+import { formatSize, formatSizeReduction } from "./formatText"
 
-import { formatSize } from "./formatText"
+it.each([
+  [0, "0 Bytes"],
+  [-1, "0 Bytes"],
+  [Number.NaN, "0 Bytes"],
+  [Number.POSITIVE_INFINITY, "0 Bytes"],
+  [512, "512 Bytes"],
+  [1024, "1 KB"],
+  [1537, "1.5 KB"],
+  [1264, "1.23 KB"],
+  [1048576, "1 MB"],
+] as const)("formats %s bytes as %s", (bytes, expected) => {
+  expect(formatSize(bytes)).toBe(expected)
+})
 
-describe("formatSize", () => {
-  it("returns zero bytes for zero", () => {
-    expect(formatSize(0)).toBe("0 Bytes")
-  })
-
-  it("returns zero bytes for negative values", () => {
-    expect(formatSize(-1)).toBe("0 Bytes")
-  })
-
-  it("returns zero bytes for non-finite values", () => {
-    expect(formatSize(Number.NaN)).toBe("0 Bytes")
-    expect(formatSize(Number.POSITIVE_INFINITY)).toBe("0 Bytes")
-  })
-
-  it("formats bytes without changing the unit", () => {
-    expect(formatSize(512)).toBe("512 Bytes")
-  })
-
-  it("formats larger units", () => {
-    expect(formatSize(1024)).toBe("1 KB")
-    expect(formatSize(1024 * 1024)).toBe("1 MB")
-  })
-
-  it("uses three significant figures by default", () => {
-    expect(formatSize(1537)).toBe("1.5 KB")
-  })
-
-  it("supports a custom number of significant figures", () => {
-    expect(formatSize(1537, 4)).toBe("1.501 KB")
-  })
-
-  it("clamps significant figures to at least one", () => {
-    expect(formatSize(1536, 0)).toBe("2 KB")
-  })
+it.each([
+  [500, 200, "-60%"],
+  [500, 500, "0%"],
+  [500, 550, "+10%"],
+  [500, 501, "+<1%"],
+] as const)("shows the change from %i to %i bytes", (before, after, expected) => {
+  expect(formatSizeReduction(before, after)).toBe(expected)
 })
